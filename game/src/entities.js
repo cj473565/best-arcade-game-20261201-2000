@@ -8,6 +8,9 @@ export const FRUIT_KINDS = {
   starfruit: { points: 10, radius: 15, color: '#ffd166', glow: '#ff9f1c', weight: 55 },
   moonmelon: { points: 30, radius: 17, color: '#4ecdc4', glow: '#2a9d8f', weight: 28 },
   nova: { points: 100, radius: 19, color: '#ff5d8f', glow: '#ff2e63', weight: 5 },
+  // Golden fruit: rare, slow, worth 250 — the greedy catch that makes you
+  // cross the whole basket for one fruit while stones rain down.
+  goldfruit: { points: 250, radius: 16, color: '#ffe066', glow: '#ffd60a', weight: 3 },
 };
 
 export const STONE = { radius: 17, color: '#8d99ae', glow: '#ef233c' };
@@ -152,8 +155,14 @@ export class Spawner {
         spawned.push(stone);
       } else {
         const roll = this.rng() * 100;
-        const kind = roll < FRUIT_KINDS.starfruit.weight ? 'starfruit' : 'moonmelon';
-        spawned.push(new Falling(kind, x, -24, this.speedFor(wave), 34));
+        const kind =
+          roll < FRUIT_KINDS.goldfruit.weight
+            ? 'goldfruit'
+            : roll < FRUIT_KINDS.goldfruit.weight + FRUIT_KINDS.starfruit.weight
+              ? 'starfruit'
+              : 'moonmelon';
+        const golden = kind === 'goldfruit';
+        spawned.push(new Falling(kind, x, -24, this.speedFor(wave) * (golden ? 0.7 : 1), 34));
       }
     }
     // A comet streaks across from a random side every wave from wave 3 on.

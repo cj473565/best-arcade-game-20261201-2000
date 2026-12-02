@@ -69,6 +69,19 @@ export class Renderer {
       ctx.fill();
     }
     ctx.globalAlpha = 1;
+    // Two shooting stars streaking across the sky, so the night feels alive.
+    for (const [sx, sy, len] of [[180, 120, 70], [620, 70, 90]]) {
+      const slide = (game.time * 24) % 240;
+      const grad = ctx.createLinearGradient(sx + slide, sy, sx + slide - len, sy + len * 0.32);
+      grad.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
+      grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(sx + slide, sy);
+      ctx.lineTo(sx + slide - len, sy + len * 0.32);
+      ctx.stroke();
+    }
     ctx.fillStyle = '#0a0e20';
     ctx.fillRect(0, HEIGHT - 14, WIDTH, 14);
     ctx.fillStyle = '#1d2b52';
@@ -89,20 +102,68 @@ export class Renderer {
     ctx.shadowColor = kind.glow;
     ctx.shadowBlur = 18;
     ctx.fillStyle = kind.color;
-    ctx.beginPath();
-    ctx.arc(0, 0, kind.radius, 0, Math.PI * 2);
-    ctx.fill();
+    if (item.kind === 'starfruit') {
+      // A five-point star: the staple reads as a star at a glance.
+      this.starPath(ctx, 0, 0, kind.radius + 3, kind.radius - 6);
+      ctx.fill();
+    } else if (item.kind === 'moonmelon') {
+      // A crescent moon: outer circle minus an offset inner circle, one
+      // even-odd path so the sky behind it stays untouched.
+      ctx.beginPath();
+      ctx.arc(0, 0, kind.radius, 0, Math.PI * 2);
+      ctx.arc(7, -4, kind.radius - 2, 0, Math.PI * 2);
+      ctx.fill('evenodd');
+      ctx.shadowBlur = 0;
+    } else if (item.kind === 'nova') {
+      // A radiant orb: rays around the core so it screams "grab me".
+      ctx.beginPath();
+      ctx.arc(0, 0, kind.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = kind.color;
+      ctx.lineWidth = 3;
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4 + item.spin * 0.4;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * (kind.radius + 3), Math.sin(a) * (kind.radius + 3));
+        ctx.lineTo(Math.cos(a) * (kind.radius + 11), Math.sin(a) * (kind.radius + 11));
+        ctx.stroke();
+      }
+    } else if (item.kind === 'goldfruit') {
+      // A faceted diamond: the rare 250-point prize, unmistakable.
+      ctx.beginPath();
+      ctx.moveTo(0, -kind.radius - 4);
+      ctx.lineTo(kind.radius, 0);
+      ctx.lineTo(0, kind.radius + 4);
+      ctx.lineTo(-kind.radius, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      this.starPath(ctx, 0, 1, 7, 3.2);
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
     ctx.shadowBlur = 0;
-    // A five-point star cut into the fruit's face, and a leaf on top.
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-    this.starPath(ctx, 0, 1, 7, 3.2);
-    ctx.fill();
-    ctx.strokeStyle = '#2f9e44';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(0, -kind.radius);
-    ctx.quadraticCurveTo(6, -kind.radius - 8, 12, -kind.radius - 6);
-    ctx.stroke();
+    if (item.kind === 'starfruit') {
+      // A five-point star cut into the starfruit's face, and a leaf on top.
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      this.starPath(ctx, 0, 1, 7, 3.2);
+      ctx.fill();
+      ctx.strokeStyle = '#2f9e44';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, -kind.radius);
+      ctx.quadraticCurveTo(6, -kind.radius - 8, 12, -kind.radius - 6);
+      ctx.stroke();
+    } else if (item.kind === 'nova') {
+      // A bright core dot so the orb reads at a glance.
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+      ctx.beginPath();
+      ctx.arc(0, 0, 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   }
 
@@ -247,6 +308,16 @@ export class Renderer {
       ctx.fillStyle = '#4ecdc4';
       ctx.fillText(`COMBO x${game.comboMultiplier}`, WIDTH / 2, 64);
     }
+    // Fever: a nova catch doubles points for 5 seconds — shout it.
+    if (game.fever > 0) {
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 24px "Trebuchet MS", Verdana, sans-serif';
+      ctx.fillStyle = '#ff5d8f';
+      ctx.shadowColor = 'rgba(255, 46, 99, 0.8)';
+      ctx.shadowBlur = 10;
+      ctx.fillText(`FEVER x2  ${game.fever.toFixed(1)}s`, WIDTH / 2, game.combo >= 2 ? 94 : 64);
+      ctx.shadowBlur = 0;
+    }
     // Mute state, bottom-right.
     ctx.textAlign = 'right';
     ctx.font = '15px "Trebuchet MS", Verdana, sans-serif';
@@ -294,6 +365,9 @@ export class Renderer {
     ctx.font = '21px "Trebuchet MS", Verdana, sans-serif';
     ctx.fillText('Catch the falling fruit. Dodge the stones.', WIDTH / 2, 308);
     ctx.fillText('A streak builds your combo — a nova is worth 100.', WIDTH / 2, 338);
+    ctx.fillStyle = '#ffe066';
+    ctx.font = '20px "Trebuchet MS", Verdana, sans-serif';
+    ctx.fillText('Golden fruit pays 250. A nova starts 5s of FEVER x2 points.', WIDTH / 2, 368);
     ctx.fillStyle = '#4ecdc4';
     ctx.font = 'bold 24px "Trebuchet MS", Verdana, sans-serif';
     ctx.fillText('CLICK OR PRESS ENTER TO PLAY', WIDTH / 2, 400);

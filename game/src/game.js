@@ -26,6 +26,7 @@ export class Game {
     this.catches = 0;
     this.combo = 0;
     this.bestCombo = 0;
+    this.fever = 0; // seconds of double points left after a nova catch
     this.shake = 0;
     this.flash = 0;
     this.time = 0;
@@ -59,6 +60,7 @@ export class Game {
     this.catches = 0;
     this.combo = 0;
     this.bestCombo = 0;
+    this.fever = 0;
     this.shake = 0;
     this.flash = 0;
   }
@@ -90,6 +92,7 @@ export class Game {
     this.popups = this.popups.filter((p) => p.life > 0);
     if (this.state !== 'playing') return;
 
+    if (this.fever > 0) this.fever = Math.max(0, this.fever - dt);
     const steer = input.steer();
     if (steer !== 0) this.basket.move(steer, dt);
     else if (input.pointerX !== null) this.basket.follow(input.pointerX, dt);
@@ -139,7 +142,7 @@ export class Game {
     }
     this.combo += 1;
     this.bestCombo = Math.max(this.bestCombo, this.combo);
-    const multiplier = Math.min(this.combo, 5);
+    const multiplier = Math.min(this.combo, 5) * (this.fever > 0 ? 2 : 1);
     const gained = item.points * multiplier;
     this.score += gained;
     this.catches += 1;
@@ -148,7 +151,8 @@ export class Game {
     this.popups.push(new Popup(item.x, item.y - 18, `+${gained}`, color));
     if (item.kind === 'nova') {
       this.flash = 0.9;
-      this.popups.push(new Popup(WIDTH / 2, 150, 'NOVA!', '#ff5d8f'));
+      this.fever = 5; // five seconds of double points — chase everything
+      this.popups.push(new Popup(WIDTH / 2, 150, 'NOVA! FEVER x2', '#ff5d8f'));
       this.sounds.nova();
     } else {
       this.sounds.catch(this.combo);
@@ -185,23 +189,30 @@ export class Game {
 
   stagePlay() {
     this.state = 'playing';
-    this.score = 1250;
+    this.score = 2840;
     this.lives = 2;
     this.wave = 3;
     this.catches = 47;
-    this.combo = 3;
-    this.bestCombo = 4;
+    this.combo = 5;
+    this.bestCombo = 5;
+    this.fever = 3.2; // mid-fever: the badge shows, points are doubled
     this.falling = [
       new Falling('starfruit', 300, 210, 0, 0),
       new Falling('starfruit', 430, 330, 0, 0),
       new Falling('moonmelon', 560, 150, 0, 0),
       new Falling('nova', 700, 260, 0, 0),
-      new Falling('stone', 640, 420, 0, 0),
+      new Falling('goldfruit', 120, 180, 0, 0),
       new Falling('starfruit', 180, 420, 0, 0),
+      new Falling('moonmelon', 820, 330, 0, 0),
+      new Falling('starfruit', 880, 140, 0, 0),
+      new Falling('stone', 640, 420, 0, 0),
+      new Falling('stone', 250, 480, 0, 0),
     ];
     this.basket.x = 470;
+    // A nova burst frozen mid-explosion around the nova.
     this.particles = [];
-    this.popups = [new Popup(430, 300, '+30', '#4ecdc4')];
+    burst(this.particles, 700, 260, '#ff5d8f', 18, this.rng);
+    this.popups = [new Popup(430, 300, '+30', '#4ecdc4'), new Popup(700, 210, '+500', '#ff5d8f')];
   }
 
   stageWave() {
@@ -219,12 +230,16 @@ export class Game {
       new Falling('moonmelon', 400, 260, 0, 0),
       new Falling('starfruit', 520, 120, 0, 0),
       new Falling('nova', 690, 320, 0, 0),
+      new Falling('goldfruit', 760, 140, 0, 0),
+      new Falling('moonmelon', 850, 420, 0, 0),
+      new Falling('starfruit', 90, 340, 0, 0),
       new Falling('stone', 580, 440, 0, 0),
       new Falling('stone', 330, 380, 0, 0),
       comet,
     ];
     this.basket.x = 560;
     this.particles = [];
+    burst(this.particles, 690, 320, '#ff5d8f', 14, this.rng);
     this.popups = [new Popup(690, 272, '+500', '#ff5d8f')];
   }
 

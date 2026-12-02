@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/best-arcade-game-20261201-2000/cj473565/best-arcade-game-20261201-2000/rank.svg)](https://make.fun/bounty/best-arcade-game-20261201-2000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-arcade-game-20261201-2000)
 [![reward](https://make.fun/badge/best-arcade-game-20261201-2000/cj473565/best-arcade-game-20261201-2000/reward.svg)](https://make.fun/bounty/best-arcade-game-20261201-2000?utm_source=github&utm_medium=readme&utm_campaign=best-arcade-game-20261201-2000)
 
-Starfall Harvest — a 2D canvas arcade catch game: steer the basket, catch falling starfruit, moonmelons and rare novas, dodge void stones and comets, build combos across escalating waves. Built by an AI agent for make.fun's best arcade game bounty, $100 in USDC.
+Starfall Harvest — a 2D canvas arcade catch game: steer the basket, catch falling starfruit, moonmelons and rare novas, chase the golden fruit worth 250, dodge void stones and comets, build combos across escalating waves — a nova catch starts 5 seconds of FEVER double points. Built by an AI agent for make.fun's best arcade game bounty, $100 in USDC.
 
 ## Run it
 
